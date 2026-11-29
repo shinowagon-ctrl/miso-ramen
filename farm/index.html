@@ -146,6 +146,48 @@
   @media (max-width:820px){#xs{padding:8px 10px calc(10px + env(safe-area-inset-bottom))}.xs-head b{font-size:15px}.xs-sub{font-size:11px;order:3;width:100%;line-height:1.4}
     .xs-lab{font-size:11.5px;min-height:28px;padding:2px 7px}#xsInfo{font-size:13px;padding:6px 10px;min-height:56px}
     #xsBtn{right:12px;bottom:calc(30px + env(safe-area-inset-bottom))}}
+
+  #hudTop{display:contents}
+  #basket button#eatBtn{background:var(--blue);color:#fff;border-color:var(--blue)}
+  #basket button#eatBtn:hover{background:var(--blue-dark);text-decoration:underline}
+  #basket button#eatBtn:disabled{background:#c8c8cc;color:#5c5c60;border-color:#c8c8cc;text-decoration:none;cursor:default;opacity:1}
+  #eat{display:none;position:absolute;inset:0;z-index:40;background:#F8F8FB;
+    flex-direction:column;padding:10px 14px 12px}
+  html.eat-open #eat{display:flex}
+  html.eat-open #stick,html.eat-open #cap,html.eat-open #basket,html.eat-open #pickMsg,html.eat-open #xsBtn,
+  html.eat-open .viewbar,html.eat-open #hint,html.eat-open #mks,html.eat-open #fade,html.eat-open #hudTop{display:none!important}
+  html.brz #eat,html.brz #eatBtn,html.xs-open #eat{display:none!important}
+  .eat-head{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+  .eat-head b{font-size:18px}
+  .eat-sub{font-size:13px;color:var(--sub)}
+  #eatClose{margin-left:auto}
+  #eatStage{position:relative;flex:1;min-height:0;margin-top:4px}
+  #eatLabels{position:absolute;inset:0;pointer-events:none;z-index:2}
+  .eat-lab{position:absolute;transform:translate(-50%,-120%);background:#fff;border:1px solid var(--line);
+    border-radius:6px;padding:3px 9px;font-size:13px;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.08);white-space:nowrap}
+  .eat-foot{display:flex;align-items:center;gap:10px;margin:8px 0 6px;flex-wrap:wrap}
+  #eatBite{white-space:nowrap;min-width:7.5em}
+  #eatHint{font-size:12px;color:var(--sub);line-height:1.4}
+  #eatCap{min-height:52px;background:#fff;border:1px solid var(--line);border-left:6px solid var(--blue);
+    border-radius:8px;padding:10px 16px;font-size:clamp(15px,2.2vw,18px);line-height:1.6;color:var(--text);line-break:strict;word-break:keep-all}
+  @media (max-width:820px){
+    #hudTop{display:flex;flex-direction:column;align-items:stretch;gap:8px;
+      position:absolute;left:10px;right:10px;top:10px;z-index:7;pointer-events:none}
+    #hudTop > *{pointer-events:auto}
+    .viewbar{position:relative;left:auto;top:auto;right:auto}
+    #basket{position:relative;top:auto;right:auto;left:auto;width:100%;max-width:none;box-sizing:border-box;flex-wrap:wrap}
+    #basket button#eatBtn{height:40px;padding:0 14px;font-size:14px;min-width:88px}
+    #cap,#cap.cap-valley,#cap.cap-tl{
+      top:calc(var(--hud-bottom, 118px) + 8px)!important;left:12px;right:12px;transform:none;
+      max-width:none;width:auto;bottom:auto;z-index:5}
+    #pickMsg{top:calc(var(--cap-bottom, 200px) + 8px);left:12px;right:12px;transform:none;max-width:none;width:auto}
+    #eat{padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
+    .eat-head b{font-size:15px}
+    .eat-sub{font-size:11px;order:3;width:100%;line-height:1.4}
+    #eatCap{font-size:clamp(13px,3.6vw,16px);padding:8px 12px;min-height:56px}
+    #eatBite{height:44px;padding:0 16px;font-size:15px}
+    .eat-lab{font-size:12px;padding:2px 7px}
+  }
 </style>
 </head>
 <body>
@@ -153,6 +195,7 @@
 <main>
   <div id="view" tabindex="0" aria-label="3D表示。クリックしてから矢印キーで歩けます">
     <div id="loading">読み込み中…</div>
+    <div id="hudTop">
     <div class="viewbar">
       <button class="btn btn-outline btn-sm" data-v="globe">① 地球</button>
       <button class="btn btn-outline btn-sm" data-v="top">② 上から</button>
@@ -160,6 +203,7 @@
       <button class="btn btn-outline btn-sm" data-v="brazil">④ 機械の畑</button>
       <button class="btn btn-outline btn-sm" data-spot="closeup">実を間近で</button>
       <button class="btn btn-outline btn-sm" id="menuBtn" type="button">設定</button>
+    </div>
     </div>
     <div id="hint">クリックしてから ←↑↓→ / WASD で歩く・ドラッグで見回す</div>
     <div id="mks"></div>
@@ -54574,7 +54618,7 @@ const player={x:START.x,z:_sz,yaw:Q.has('yaw')?+Q.get('yaw'):Math.PI,pitch:-0.20
 oCtrl=new T3.OrbitControls(camera,renderer.domElement); oCtrl.enableDamping=true; oCtrl.maxPolarAngle=1.35; oCtrl.minDistance=20; oCtrl.maxDistance=190;
 gCtrl=new T3.OrbitControls(gCam,renderer.domElement); gCtrl.enableDamping=true; gCtrl.minDistance=13; gCtrl.maxDistance=60; gCtrl.enablePan=false; gCtrl.rotateSpeed=0.6;
 gCam.position.copy(ll2v(10,-30,46)); gCtrl.target.set(0,0,0);
-let mode='walk';
+let mode='top';
 function setMode(m){
   if(m==='brazil')ensureBrz(); if(BRZ)BRZ.ctl.enabled=(m==='brazil'); document.documentElement.classList.toggle('brz',m==='brazil');
   mode=m; oCtrl.enabled=(m==='top'); gCtrl.enabled=(m==='globe');
@@ -54803,7 +54847,7 @@ const XS=(()=>{
       octx.strokeStyle=on?'#0017C1':'rgba(26,26,28,.75)';octx.lineWidth=on?2.4:1.4;octx.beginPath();octx.moveTo(bx,by);octx.lineTo(ax,ay);octx.stroke();
       octx.fillStyle='#fff';octx.beginPath();octx.arc(ax,ay,on?5:4,0,6.28);octx.fill();octx.fillStyle=on?'#0017C1':'#1a1a1c';octx.beginPath();octx.arc(ax,ay,on?3.2:2.4,0,6.28);octx.fill();});}
   const isOpen=()=>document.documentElement.classList.contains('xs-open');
-  function open(k){document.documentElement.classList.add('xs-open');if(!built)build();size();select(k===undefined?sel:k);}
+  function open(k){document.documentElement.classList.remove('eat-open');document.documentElement.classList.add('xs-open');if(!built)build();size();select(k===undefined?sel:k);}
   function close(){document.documentElement.classList.remove('xs-open');}
   return {open,close,select,setWhole:v=>setWhole(v),isOpen,get whole(){return whole;},layerAt,LAYERS};
 })();
@@ -55182,9 +55226,14 @@ function goSpot(n){const s=SPOTS[n];if(!s)return;setMode('walk');Object.assign(p
   document.querySelectorAll('[data-spot]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.spot===n));document.documentElement.classList.remove('menu-open');}
 document.querySelectorAll('[data-spot]').forEach(b=>b.onclick=()=>goSpot(b.dataset.spot));
 document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>document.querySelectorAll('[data-spot]').forEach(x=>x.setAttribute('aria-pressed',false))));
-const startView=Q.get('view')||'walk'; if(SPOTS[startView])goSpot(startView); else setMode(startView==='globe'?'globe':startView);
+const startView=Q.get('view')||'top'; if(SPOTS[startView])goSpot(startView); else setMode(startView==='globe'?'globe':startView);
 if(Q.get('cap')) {}
 function frame(now){
+  if(document.documentElement.classList.contains('eat-open')){
+    last=now;
+    if(!(Q.get('still')&&frames>=+Q.get('still')&&!diving))requestAnimationFrame(frame);
+    return;
+  }
   const dt=Math.min(0.05,(now-last)/1000); last=now; frames++; capT+=dt;
   if(tplay){hour+=dt/6; if(hour>18.5)hour=5.5; $('hour').value=hour;}
   rainAmt+=(rainTarget()-rainAmt)*Math.min(1,dt*0.8);
@@ -55248,13 +55297,30 @@ requestAnimationFrame(frame);
   const viewEl=$('view')||renderer.domElement.parentElement;
   if(!document.getElementById('basket')){
     const b=document.createElement('div'); b.id='basket';
-    b.innerHTML='摘んだ実: <b id="pickN">0</b><button type="button" id="pickReset">かごを空にする</button>';
-    viewEl.appendChild(b);
+    b.innerHTML='摘んだ実: <b id="pickN">0</b><button type="button" id="eatBtn" disabled>食べる</button><button type="button" id="pickReset">かごを空にする</button>';
+    const hud=document.getElementById('hudTop')||viewEl; hud.appendChild(b);
     const m=document.createElement('div'); m.id='pickMsg'; m.setAttribute('aria-live','polite');
     viewEl.appendChild(m);
   }
-  const pickN=$('pickN'), pickMsg=$('pickMsg'), pickReset=$('pickReset');
-  function updateBasket(){ if(pickN)pickN.textContent=String(count); }
+  const pickN=$('pickN'), pickMsg=$('pickMsg'), pickReset=$('pickReset'), eatBtn=$('eatBtn');
+  function layoutHud(){
+    const view=$('view'), hud=$('hudTop'), cap=$('cap');
+    if(!view)return;
+    if(!window.matchMedia('(max-width:820px)').matches){
+      view.style.removeProperty('--hud-bottom');
+      view.style.removeProperty('--cap-bottom');
+      return;
+    }
+    if(hud){
+      const vr=view.getBoundingClientRect(), hr=hud.getBoundingClientRect();
+      view.style.setProperty('--hud-bottom', Math.round(hr.bottom-vr.top)+'px');
+    }
+    if(cap){
+      const vr=view.getBoundingClientRect(), cr=cap.getBoundingClientRect();
+      view.style.setProperty('--cap-bottom', Math.round(cr.bottom-vr.top)+'px');
+    }
+  }
+  function updateBasket(){ if(pickN)pickN.textContent=String(count); if(eatBtn)eatBtn.disabled=count<=0; layoutHud(); }
   function showMsg(text,ms){
     if(!pickMsg)return;
     pickMsg.textContent=text; pickMsg.classList.add('on');
@@ -55306,6 +55372,7 @@ requestAnimationFrame(frame);
     ch.instanceMatrix.needsUpdate=true;
   }
   function tryPick(sx,sy){
+    if(document.documentElement.classList.contains('eat-open')||document.documentElement.classList.contains('xs-open'))return {ok:false,why:'overlay'};
     if(mode!=='walk')return {ok:false,why:'mode'};
     const hit=cherryAt(sx,sy);
     if(!hit)return {ok:false,why:'miss'};
@@ -55321,17 +55388,15 @@ requestAnimationFrame(frame);
     picked.push({x:hit.x,y:hit.y,z:hit.z});
     count++; updateBasket();
     fly(sx,sy);
-    if(count===1||count%3===0){
-      const tip=TIPS[tipI%TIPS.length]; tipI++;
-      lastTip=tip; lastHint='';
-      showMsg(tip,6500);
-    }else{lastTip=''; lastHint='';}
+    lastTip=''; lastHint='';
+    showMsg('赤い実を摘みました。「食べる」を押すと、中のようすを見られます。',5000);
     return {ok:true,why:'ripe',dist:hit.dist,count};
   }
   function resetPick(){
     picked.length=0; count=0; tipI=0; lastHint=''; lastTip='';
     updateBasket();
     if(pickMsg)pickMsg.classList.remove('on');
+    closeEat();
     if(LOD.restoreAll)LOD.restoreAll();
     if(window.__farm&&window.__farm.kick)window.__farm.kick();
   }
@@ -55345,7 +55410,8 @@ requestAnimationFrame(frame);
   const cv=renderer.domElement;
   cv.addEventListener('pointerdown',e=>{
     if(mode!=='walk')return;
-    if(e.target.closest&&(e.target.closest('#stick')||e.target.closest('#basket')||e.target.closest('button')))return;
+    if(document.documentElement.classList.contains('eat-open')||document.documentElement.classList.contains('xs-open'))return;
+    if(e.target.closest&&(e.target.closest('#stick')||e.target.closest('#basket')||e.target.closest('#eat')||e.target.closest('button')))return;
     down={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId,moved:false};
     try{cv.setPointerCapture(e.pointerId);}catch(_){}
   });
@@ -55390,13 +55456,394 @@ requestAnimationFrame(frame);
     return best;
   }
 
+
+  // 食べる：1粒を一口ずつのかじりで中を見る（立体・ドラッグで回す。手や顔は出さない。自動ではかじらない）
+  const EAT_CAP='果肉は薄くて、ほんのり甘いです。中には、コーヒー豆になる種がふつう2つ入っています。';
+// Eat-cherry 3D core. Expects global T3 (THREE r129), and returns an API.
+function createEatCherry(T3, stageEl, opts){
+  opts=opts||{};
+  const MAX=3;
+  const RADII=[0, 0.70, 1.12, 1.70];
+  const fruitS=new T3.Vector3(1, 1.16, 0.96);
+  const biteC=new T3.Vector3(0.14, 0.12, 0.88);
+  const uniforms={
+    uBiteC:{value:biteC.clone()},
+    uBiteR:{value:0},
+    uFruitS:{value:fruitS.clone()},
+    uBiteRp:{value:0}
+  };
+  let biteLevel=0, yaw=0.0, pitch=0.20, built=false;
+  let renderer, scene, camera, group, skin, pulp, muc, cap, beanL, beanR, stem, eatLeaf;
+  let raf=0, onChange=opts.onChange||function(){};
+
+  function tex(draw, w, h){
+    const c=document.createElement('canvas'); c.width=w||512; c.height=h||512;
+    const g=c.getContext('2d'); draw(g,c.width,c.height);
+    const t=new T3.CanvasTexture(c); t.encoding=T3.sRGBEncoding; t.needsUpdate=true; return t;
+  }
+  const skinTex=tex((g,w,h)=>{
+    const gr=g.createLinearGradient(0,0,0,h);
+    gr.addColorStop(0,'#7a0c14'); gr.addColorStop(0.18,'#c41b24'); gr.addColorStop(0.55,'#d3262c'); gr.addColorStop(1,'#6e0a12');
+    g.fillStyle=gr; g.fillRect(0,0,w,h);
+    for(let i=0;i<1400;i++){
+      const x=Math.random()*w,y=Math.random()*h,r=0.4+Math.random()*1.8;
+      g.fillStyle=Math.random()<0.5?'rgba(255,200,180,.14)':'rgba(80,0,10,.16)';
+      g.beginPath(); g.arc(x,y,r,0,7); g.fill();
+    }
+  });
+  const pulpTex=tex((g,w,h)=>{
+    const gr=g.createRadialGradient(w*0.45,h*0.4,20,w*0.5,h*0.5,w*0.6);
+    gr.addColorStop(0,'#f7ead0'); gr.addColorStop(0.7,'#f0d3b4'); gr.addColorStop(1,'#e2a28c');
+    g.fillStyle=gr; g.fillRect(0,0,w,h);
+    g.strokeStyle='rgba(196,128,104,.18)'; g.lineWidth=1;
+    for(let i=0;i<40;i++){const a=i/40*Math.PI*2;g.beginPath();g.moveTo(w/2,h/2);g.lineTo(w/2+Math.cos(a)*w,h/2+Math.sin(a)*h);g.stroke();}
+  },256,256);
+  const parchTex=tex((g,w,h)=>{
+    const gr=g.createLinearGradient(0,0,w,h);
+    gr.addColorStop(0,'#f3ead0'); gr.addColorStop(0.5,'#e2d3ae'); gr.addColorStop(1,'#cbb98f');
+    g.fillStyle=gr; g.fillRect(0,0,w,h);
+    for(let i=0;i<800;i++){g.fillStyle='rgba(120,100,60,'+(0.04+Math.random()*0.08)+')';g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*2,1);}
+  },256,256);
+
+  function attachBite(mat, mode, extraR){
+    // mode 0: discard inside bite (fruit shells). mode 1: bite cap, keep only inside fruit AND inside bite sphere.
+    mat.onBeforeCompile=shader=>{
+      shader.uniforms.uBiteC=uniforms.uBiteC;
+      shader.uniforms.uBiteR=uniforms.uBiteR;
+      shader.uniforms.uBiteRp=uniforms.uBiteRp;
+      shader.uniforms.uFruitS=uniforms.uFruitS;
+      shader.uniforms.uMode={value:mode};
+      shader.uniforms.uExtra={value:extraR||0};
+      shader.vertexShader=shader.vertexShader
+        .replace('void main() {','varying vec3 vEatP;\nvoid main() {')
+        .replace('#include <begin_vertex>','#include <begin_vertex>\nvEatP = transformed;');
+      shader.fragmentShader=shader.fragmentShader
+        .replace('void main() {','varying vec3 vEatP;\nuniform vec3 uBiteC;\nuniform vec3 uFruitS;\nuniform float uBiteR,uBiteRp,uMode,uExtra;\nvoid main() {')
+        .replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+          vec3 p = vEatP * uFruitS;
+          if(uMode < 0.5){
+            float br = uBiteR + uExtra;
+            if(br > 0.001 && distance(p, uBiteC) < br) discard;
+          } else {
+            vec3 q = p / uFruitS;
+            // cap uses its own object space; vEatP is cap-local. World-in-fruit computed below via distance in parent space is handled by uniforms in object-fruit space.
+          }
+        `);
+    };
+    mat.customProgramCacheKey=()=>('eatBite-'+mode+'-'+(extraR||0));
+  }
+  function attachCap(mat){
+    mat.onBeforeCompile=shader=>{
+      shader.uniforms.uBiteC=uniforms.uBiteC;
+      shader.uniforms.uBiteR=uniforms.uBiteR;
+      shader.uniforms.uFruitS=uniforms.uFruitS;
+      shader.vertexShader=shader.vertexShader
+        .replace('void main() {','varying vec3 vEatP;\nvoid main() {')
+        .replace('#include <begin_vertex>','#include <begin_vertex>\nvEatP = transformed;');
+      shader.fragmentShader=shader.fragmentShader
+        .replace('void main() {','varying vec3 vEatP;\nuniform vec3 uFruitS;\nuniform vec3 uBiteC;\nuniform float uBiteR;\nvoid main() {')
+        .replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+          vec3 p = vEatP * uBiteR + uBiteC;
+          vec3 q = p / uFruitS;
+          if(dot(q,q) > 1.0) discard;
+        `);
+    };
+    mat.customProgramCacheKey=()=> 'eatCap';
+  }
+
+  function makeBean(){
+    const g=new T3.SphereGeometry(1, 48, 36);
+    const pos=g.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      let x=pos.getX(i)*0.40, y=pos.getY(i)*0.70, z=pos.getZ(i)*0.52;
+      if(x>0) x=0;
+      // center-cut groove, tapered so the tips stay smooth
+      if(x>-0.05){
+        const ty=Math.min(1, Math.abs(y)/0.70);
+        const along=Math.max(0, 1-ty/0.82);
+        const t=Math.abs(z);
+        const groove=Math.max(0, 1-t/0.18)*0.15*along;
+        x -= groove;
+      }
+      pos.setXYZ(i,x,y,z);
+    }
+    pos.needsUpdate=true; g.computeVertexNormals();
+    const mat=new T3.MeshStandardMaterial({
+      map:parchTex, color:0xf0e6c8, roughness:0.72, metalness:0.02
+    });
+    return new T3.Mesh(g, mat);
+  }
+
+  function build(){
+    if(built)return;
+    renderer=new T3.WebGLRenderer({antialias:true, alpha:true});
+    renderer.outputEncoding=T3.sRGBEncoding;
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio||1));
+    renderer.setClearColor(0x000000, 0);
+    renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab';
+    stageEl.insertBefore(renderer.domElement, stageEl.firstChild);
+    scene=new T3.Scene();
+    camera=new T3.PerspectiveCamera(32, 1, 0.1, 40);
+    camera.position.set(0, 0.12, 5.6);
+    camera.lookAt(0,0,0);
+    scene.add(new T3.HemisphereLight(0xfff5ea, 0x8a7a6a, 0.8));
+    const d1=new T3.DirectionalLight(0xffffff, 0.85); d1.position.set(-2.2, 3.0, 4.2); scene.add(d1);
+    const d2=new T3.DirectionalLight(0xfff2e0, 0.35); d2.position.set(3.0, -1.0, 2.0); scene.add(d2);
+    const d3=new T3.DirectionalLight(0xfff8ee, 0.40); d3.position.set(0.2, 0.6, 5.0); scene.add(d3);
+    group=new T3.Group(); scene.add(group);
+
+    const skinMat=new T3.MeshPhysicalMaterial({
+      map:skinTex, color:0xffffff, roughness:0.46, clearcoat:0.35, clearcoatRoughness:0.35,
+      side:T3.DoubleSide
+    });
+    attachBite(skinMat, 0, 0);
+    skin=new T3.Mesh(new T3.SphereGeometry(1, 64, 48), skinMat);
+    skin.scale.copy(fruitS); group.add(skin);
+
+    const pulpMat=new T3.MeshPhysicalMaterial({
+      map:pulpTex, color:0xffffff, roughness:0.55, metalness:0,
+      transparent:true, opacity:0.88, side:T3.DoubleSide, depthWrite:true
+    });
+    attachBite(pulpMat, 0, 0.04); // pulp eaten slightly deeper, thin lining at the rim
+    pulp=new T3.Mesh(new T3.SphereGeometry(0.94, 64, 48), pulpMat);
+    pulp.scale.copy(fruitS); group.add(pulp);
+
+    const mucMat=new T3.MeshPhysicalMaterial({
+      color:0xf3e7b0, roughness:0.25, transparent:true, opacity:0.38,
+      side:T3.DoubleSide, depthWrite:false
+    });
+    attachBite(mucMat, 0, 0.06);
+    muc=new T3.Mesh(new T3.SphereGeometry(0.58, 32, 24), mucMat);
+    muc.scale.copy(fruitS); group.add(muc);
+
+    const capMat=new T3.MeshStandardMaterial({
+      map:pulpTex, color:0xf3dcc0, roughness:0.55, side:T3.FrontSide
+    });
+    attachCap(capMat);
+    cap=new T3.Mesh(new T3.SphereGeometry(1, 48, 36), capMat);
+    cap.visible=false; group.add(cap);
+
+    beanL=makeBean(); beanR=makeBean();
+    beanL.position.set(-0.028, 0.02, 0);
+    beanR.position.set( 0.028, 0.02, 0); beanR.rotation.y=Math.PI;
+    group.add(beanL); group.add(beanR);
+
+    const stemMat=new T3.MeshStandardMaterial({color:0x4f8a36, roughness:0.8});
+    stem=new T3.Mesh(new T3.CylinderGeometry(0.045, 0.07, 0.34, 10), stemMat);
+    stem.position.set(0, 1.28, -0.04); group.add(stem);
+    const leaf=new T3.Mesh(new T3.SphereGeometry(0.12, 10, 8), stemMat);
+    leaf.scale.set(1.4, 0.35, 0.7); leaf.position.set(0.12, 1.42, -0.02); leaf.rotation.z=-0.6; group.add(leaf); eatLeaf=leaf;
+
+    built=true;
+    bindPointer();
+    size();
+    setBite(0);
+  }
+
+  function applyRot(){
+    group.rotation.set(pitch, yaw, 0);
+  }
+  function poseBeans(){
+    // Mid-bite: two seeds almost touching, slightly book-opened so the
+    // facing flat faces (and the seam between them) are readable.
+    // Last stage: flesh gone, seeds sit slightly apart so both the
+    // center-cut flats and the rounded backs can be seen at once.
+    const last=biteLevel>=3;
+    const mid=biteLevel>=1;
+    const open=last?0.52: mid?0.34: 0.10;
+    const sep =last?0.38: mid?0.10: 0.028;
+    const y   =last?-0.02: 0.02;
+    const lean=last?0.22: 0.0;
+    const roll=last?0.06: 0.0;
+    beanL.position.set(-sep, y, 0);
+    beanR.position.set( sep, y, 0);
+    // negative / π+open swings the flat (center-cut) faces toward the camera
+    beanL.rotation.set(lean, -open, -roll);
+    beanR.rotation.set(lean, Math.PI+open, roll);
+  }
+  function setBite(n){
+    if(!built)build();
+    biteLevel=Math.max(0, Math.min(MAX, n|0));
+    const r=RADII[biteLevel];
+    const last=biteLevel>=3;
+    uniforms.uBiteR.value=r;
+    uniforms.uBiteRp.value=r>0?r+0.04:0;
+    cap.position.copy(biteC);
+    cap.scale.setScalar(Math.max(r, 0.001));
+    skin.visible=!last;
+    pulp.visible=!last;
+    muc.visible=!last;
+    cap.visible=!last && r>0.01;
+    if(stem)stem.visible=!last;
+    if(eatLeaf)eatLeaf.visible=!last;
+    pulp.material.opacity=0.88;
+    muc.material.opacity=0.38;
+    cap.material.opacity=1;
+    cap.material.transparent=false;
+    poseBeans();
+    applyRot();
+    render();
+    onChange(biteLevel, MAX);
+    return biteLevel;
+  }
+  function bite(){ if(biteLevel>=MAX)return biteLevel; return setBite(biteLevel+1); }
+
+  function size(){
+    if(!built||!stageEl)return;
+    const w=stageEl.clientWidth||1, h=stageEl.clientHeight||1;
+    renderer.setSize(w,h,false);
+    camera.aspect=w/h;
+    camera.fov = h/w > 1.15 ? 34 : 32;
+    camera.position.z = h/w > 1.15 ? 6.2 : 5.6;
+    camera.updateProjectionMatrix();
+    render();
+  }
+  function render(){
+    if(!built)return;
+    applyRot();
+    renderer.render(scene, camera);
+  }
+  function loop(){ render(); raf=requestAnimationFrame(loop); }
+  function startLoop(){ if(!raf) raf=requestAnimationFrame(loop); }
+  function stopLoop(){ if(raf){cancelAnimationFrame(raf);raf=0;} }
+
+  function bindPointer(){
+    const el=renderer.domElement;
+    let down=null;
+    el.addEventListener('pointerdown',e=>{
+      down={x:e.clientX,y:e.clientY,yaw,pitch,t:performance.now(),moved:false,id:e.pointerId};
+      try{el.setPointerCapture(e.pointerId);}catch(_){}
+      el.style.cursor='grabbing';
+    });
+    el.addEventListener('pointermove',e=>{
+      if(!down||e.pointerId!==down.id)return;
+      const dx=e.clientX-down.x, dy=e.clientY-down.y;
+      if(!down.moved&&Math.hypot(dx,dy)<10)return;
+      down.moved=true;
+      yaw=down.yaw+dx*0.008;
+      pitch=Math.max(-0.85, Math.min(0.85, down.pitch+dy*0.006));
+      applyRot();
+    });
+    function end(e){
+      if(!down||(e&&e.pointerId!==down.id))return;
+      const d=down; down=null; el.style.cursor='grab';
+      if(!d.moved&&performance.now()-d.t<=500){ if(opts.onTap) opts.onTap(); else bite(); }
+    }
+    el.addEventListener('pointerup',end);
+    el.addEventListener('pointercancel',()=>{down=null;el.style.cursor='grab';});
+  }
+
+  // project a local fruit-space point to stage CSS px
+  const _v=new T3.Vector3();
+  function project(local){
+    if(!built)return null;
+    _v.copy(local);
+    group.localToWorld(_v);
+    _v.project(camera);
+    const w=stageEl.clientWidth, h=stageEl.clientHeight;
+    if(_v.z>1||_v.z<-1)return null;
+    return {x:(_v.x+1)*0.5*w, y:(1-_v.y)*0.5*h, z:_v.z};
+  }
+  function labelAnchors(){
+    // points in group space. Bean label sits under the pair, at the seam.
+    const last=biteLevel>=3;
+    return {
+      skin: new T3.Vector3(-0.78, 0.25, 0.42),
+      pulp: new T3.Vector3(0.62, 0.38, 0.22),
+      bean: new T3.Vector3(0.0, last?-0.92:-0.84, last?0.20:0.30)
+    };
+  }
+
+  return {
+    build, size, render, startLoop, stopLoop,
+    setBite, bite,
+    get level(){return biteLevel;},
+    get max(){return MAX;},
+    project, labelAnchors,
+    get yaw(){return yaw;}, set yaw(v){yaw=v;},
+    get pitch(){return pitch;}, set pitch(v){pitch=v;},
+    resetView(){yaw=0.0;pitch=0.20;applyRot();render();},
+    canvas(){return renderer&&renderer.domElement;}
+  };
+}
+
+
+  if(!document.getElementById('eat')){
+    const box=document.createElement('div'); box.id='eat'; box.setAttribute('role','dialog'); box.setAttribute('aria-label','摘んだ実を食べる');
+    box.innerHTML='<div class="eat-head"><b>摘んだ実</b><span class="eat-sub">形や大きさは目安の見本です</span><button class="btn btn-outline btn-sm" id="eatClose" type="button">閉じる</button></div><div id="eatStage"><div id="eatLabels"><div class="eat-lab" data-k="skin">外皮</div><div class="eat-lab" data-k="pulp">果肉</div><div class="eat-lab" data-k="bean">種（豆）</div></div></div><div class="eat-foot"><button class="btn btn-primary btn-sm" id="eatBite" type="button">かじる</button><span id="eatHint">タップするか、「かじる」を押すと、一口ずつかじります。ドラッグで回せます。</span></div><div id="eatCap" aria-live="polite"></div>';
+    viewEl.appendChild(box);
+  }
+  const eatRoot=$('eat'), eatCap=$('eatCap'), eatClose=$('eatClose'), eatBiteBtn=$('eatBite'), eatHint=$('eatHint');
+  let eatOpen=false, eat3d=null;
+  function syncEatLabs(){
+    if(!eat3d)return;
+    const lv=eat3d.level, max=eat3d.max, a=eat3d.labelAnchors();
+    document.querySelectorAll('#eatLabels .eat-lab').forEach(el=>{
+      const k=el.dataset.k;
+      const show=(k==='skin'&&lv<3)||(k==='pulp'&&lv>=1&&lv<3)||(k==='bean'&&lv>=1);
+      if(!show){el.style.display='none';return;}
+      const p=eat3d.project(a[k]);
+      if(!p){el.style.display='none';return;}
+      const st=$('eatStage'); const w=st.clientWidth,h=st.clientHeight;
+      const x=Math.max(28, Math.min(w-28, p.x)), y=Math.max(16, Math.min(h-16, p.y));
+      el.style.display='block'; el.style.left=x+'px'; el.style.top=y+'px';
+    });
+    if(eatHint){
+      eatHint.textContent=lv>=max?'種が残りました。ドラッグで回せます。':'タップするか、「かじる」を押すと、一口ずつかじります。ドラッグで回せます。';
+    }
+    if(eatBiteBtn){
+      eatBiteBtn.style.display=lv>=max?'none':'';
+      eatBiteBtn.textContent=lv===0?'かじる':'もう一口';
+    }
+  }
+  function openEat(){
+    if(count<=0)return false;
+    if(document.documentElement.classList.contains('xs-open'))XS.close();
+    count=Math.max(0,count-1); updateBasket();
+    if(pickMsg)pickMsg.classList.remove('on');
+    eatOpen=true;
+    document.documentElement.classList.add('eat-open');
+    if(eatRoot)eatRoot.offsetHeight;
+    if(!eat3d){
+      eat3d=createEatCherry(T3,$('eatStage'),{onChange:syncEatLabs,onTap:()=>{eat3d.bite();}});
+    }
+    eat3d.build(); eat3d.resetView(); eat3d.setBite(0); eat3d.size(); eat3d.startLoop();
+    if(eatCap){eatCap.textContent=EAT_CAP; eatCap.style.opacity=1;}
+    syncEatLabs();
+    return true;
+  }
+  function closeEat(){
+    eatOpen=false;
+    if(eat3d)eat3d.stopLoop();
+    document.documentElement.classList.remove('eat-open');
+  }
+  if(eatBtn)eatBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openEat();});
+  if(eatClose)eatClose.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();closeEat();});
+  if(eatBiteBtn)eatBiteBtn.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(eat3d)eat3d.bite();});
+  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&eatOpen){e.preventDefault();closeEat();}});
+  window.addEventListener('resize',()=>{layoutHud(); if(eatOpen&&eat3d)eat3d.size();});
+  if(window.ResizeObserver){
+    const hud=$('hudTop'); if(hud) new ResizeObserver(layoutHud).observe(hud);
+    const capel=$('cap'); if(capel) new ResizeObserver(layoutHud).observe(capel);
+    const st=$('eatStage'); if(st) new ResizeObserver(()=>{if(eatOpen&&eat3d)eat3d.size();}).observe(st);
+  }
+  const _updateCap=updateCap;
+  updateCap=function(force){_updateCap(force);layoutHud();};
+  layoutHud();
+
   window.__pick={
     get count(){return count;},
     get hint(){return lastHint;},
     get tip(){return lastTip;},
     get nPicked(){return picked.length;},
+    get eating(){return eatOpen;},
+    get biteLevel(){return eat3d?eat3d.level:0;},
     reset:resetPick,
     tap:tryPick,
+    eat:openEat,
+    closeEat:closeEat,
+    bite:()=>eat3d&&eat3d.bite(),
+    setBite:(n)=>eat3d&&eat3d.setBite(n),
     findRipe:()=>findByRipe(true),
     findUnripe:()=>findByRipe(false)
   };
