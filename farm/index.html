@@ -21,7 +21,7 @@
   #view canvas{display:block;touch-action:none;user-select:none;-webkit-user-select:none}
   #loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--sub)}
   .viewbar{position:absolute;left:16px;top:14px;display:flex;gap:8px}
-  #cap{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);max-width:88%;background:rgba(255,255,255,.93);border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:8px;padding:10px 22px;font-size:clamp(18px,2.6vw,30px);font-weight:700;line-height:1.45;text-align:center;transition:opacity .5s;pointer-events:none}
+  #cap{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);max-width:88%;background:rgba(255,255,255,.93);border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:8px;padding:10px 22px;font-size:clamp(18px,2.6vw,30px);font-weight:700;line-height:1.45;text-align:center;transition:opacity .5s;pointer-events:none;word-break:keep-all}#cap .cw{display:inline-block}
   #cap.cap-valley{top:58px;bottom:auto;max-width:46%;padding:6px 14px;font-size:clamp(14px,1.6vw,18px)}
   #hint{position:absolute;right:14px;top:14px;font-size:12px;color:var(--sub);background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:6px;padding:2px 10px;pointer-events:none}
   #fade{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .45s}
@@ -54717,7 +54717,7 @@ const CAPS={
     l.push('山の斜面は涼しく、実がゆっくり育つと言われています');
     l.push('実は緑 → 黄 → 赤と色づき、赤くなったら収穫します');
     return l;},
-  top:()=>['乾燥場では、上げ床を並べて風が通るようにします','斜面の等高線にそって、コーヒーの木を列に植えます','急な斜面では、1株ずつ植えることもあるそうです'],
+  top:()=>['乾燥場では、上げ床を並べて風を通します','斜面の等高線にそって、コーヒーの木を列に植えます','急な斜面では、1株ずつ植えることもあるそうです'],
   brazil:()=>BRZ?BRZ.caps():['機械で収穫する大きな農園もあります'],
   globe:()=>['赤道のまわりの山で育つと言われています（コーヒーベルト）','北回帰線と南回帰線のあいだに、主な産地があります']};
 let capT=0,capIdx=0,lastCap='';
@@ -54726,7 +54726,41 @@ function capForValley(){
   return mode==='walk'&&player.z<-50&&player.z>-120&&south;
 }
 
-function updateCap(force){const l=CAPS[mode](); if(force){capT=0;capIdx=0;} else if(capT>7){capT=0;capIdx++;} const s=l[capIdx%l.length]; if(s!==lastCap){$('cap').textContent=s;lastCap=s;} const el=$('cap'); if(el){const cv=capForValley();el.classList.toggle('cap-valley', cv);el.classList.toggle('cap-tl', mode==='walk'&&!cv);}
+
+const CAP_PHRASES={
+  '乾燥場では、上げ床を並べて風を通します':['乾燥場では、','上げ床を','並べて','風を','通します'],
+  '斜面の等高線にそって、コーヒーの木を列に植えます':['斜面の等高線にそって、','コーヒーの木を','列に植えます'],
+  '急な斜面では、1株ずつ植えることもあるそうです':['急な斜面では、','1株ずつ植えることも','あるそうです'],
+  '実は枝の節ごとに房になって、緑から黄色、赤へと熟していきます':['実は','枝の節ごとに','房になって、','緑から黄色、','赤へと','熟していきます'],
+  '赤く熟した実から、ひとつずつ手で摘むと言われています':['赤く熟した実から、','ひとつずつ','手で摘むと','言われています'],
+  '斜面に沿って、コーヒーの木を列に植える農園もあります':['斜面に沿って、','コーヒーの木を','列に植える','農園もあります'],
+  '収穫した赤い実を、上げ床（アフリカンベッド）の上で乾かします':['収穫した赤い実を、','上げ床（アフリカンベッド）の上で','乾かします'],
+  '防雨や強い日差しのために、シェードやシートをかけることもあるそうです':['防雨や強い日差しのために、','シェードやシートを','かけることも','あるそうです'],
+  '朝の雨と霧が、コーヒーの木をうるおすと言われています':['朝の雨と霧が、','コーヒーの木を','うるおすと','言われています'],
+  '夕方には、山の上に雨雲がかかりやすいと言われています':['夕方には、','山の上に','雨雲が','かかりやすいと','言われています'],
+  '森の高い木の下に、背の低いコーヒーの木が育っています':['森の高い木の下に、','背の低いコーヒーの木が','育っています'],
+  '日陰の木が、強い日差しからコーヒーを守ると言われています':['日陰の木が、','強い日差しから','コーヒーを','守ると','言われています'],
+  '山の斜面は涼しく、実がゆっくり育つと言われています':['山の斜面は涼しく、','実が','ゆっくり育つと','言われています'],
+  '実は緑 → 黄 → 赤と色づき、赤くなったら収穫します':['実は','緑 → 黄 → 赤と色づき、','赤くなったら','収穫します'],
+  '機械で収穫する大きな農園もあります':['機械で収穫する','大きな農園もあります'],
+  '赤道のまわりの山で育つと言われています（コーヒーベルト）':['赤道のまわりの山で育つと','言われています','（コーヒーベルト）'],
+  '北回帰線と南回帰線のあいだに、主な産地があります':['北回帰線と南回帰線のあいだに、','主な産地があります'],
+  '日なたで育てるので、日陰の木はありません':['日なたで育てるので、','日陰の木はありません'],
+  '木を等高線にそって長い列に植えて、機械が通れるようにしています':['木を','等高線にそって','長い列に植えて、','機械が通れるようにしています'],
+  '収穫機は列をまたいで進みます':['収穫機は','列をまたいで','進みます'],
+  '中の棒が木をゆらして、実を落とします':['中の棒が','木をゆらして、','実を落とします'],
+  '落ちた実は下の受け皿に集まります':['落ちた実は','下の受け皿に','集まります'],
+  '中の棒が回りながらゆれて、枝から実を落とします':['中の棒が','回りながらゆれて、','枝から実を落とします'],
+  '受け皿のすき間を、木の幹が通ります':['受け皿のすき間を、','木の幹が','通ります'],
+  '若い畑では、赤い土の上に小さな苗が並んでいます':['若い畑では、','赤い土の上に','小さな苗が','並んでいます'],
+  '列のあいだに草を残して、土が流れないようにしています':['列のあいだに','草を残して、','土が流れないようにしています']
+};
+function capHTML(s){
+  const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const parts=CAP_PHRASES[s]||(function(){const o=[];let b='';for(const ch of s){b+=ch;if(ch==='、'){o.push(b);b='';}}if(b)o.push(b);return o;})();
+  return parts.map(p=>'<span class="cw">'+esc(p)+'</span>').join('');
+}
+function updateCap(force){const l=CAPS[mode](); if(force){capT=0;capIdx=0;} else if(capT>7){capT=0;capIdx++;} const s=l[capIdx%l.length]; if(s!==lastCap){$('cap').innerHTML=capHTML(s);lastCap=s;} const el=$('cap'); if(el){const cv=capForValley();el.classList.toggle('cap-valley', cv);el.classList.toggle('cap-tl', mode==='walk'&&!cv);}
   document.documentElement.classList.toggle('xs-near', mode==='walk'&&!!SPOTS.closeup&&Math.hypot(player.x-SPOTS.closeup.x,player.z-SPOTS.closeup.z)<5);}
 // ---------- 実の断面（カードC）：切ったコーヒーの実の層を、名前を押して確かめる（自動では動かない） ----------
 const XS=(()=>{
